@@ -69,3 +69,9 @@ The protocol, and the Bitwig API quirks it works around, are in [PROTOCOL.md](PR
 | `tools/probe.py` | are Bitwig's seconds right through tempo changes? |
 | `tools/check_commands.py` | seek, markers, project settings |
 | `tools/measure.sh` | the app against real Bitwig, reading the frame number off the screen |
+
+## License
+
+[0BSD](LICENSE): use, change and share it freely, no credit needed. It comes with no warranty.
+
+FilmSync is an independent project, not affiliated with or endorsed by Bitwig GmbH.
