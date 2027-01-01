@@ -24,7 +24,7 @@ project afterwards. Opening the project later opens its film.
 | Drag the bar | move the film and Bitwig together; resumes if it was playing |
 | M | add a Bitwig cue marker on this frame, named with its timecode |
 | Cmd-, | film start, timecode, frame rate, video delay, film volume |
-| Cmd-T | keep the window on top |
+| Cmd-T, or the pin button | keep the window on top, even over full-screen Bitwig |
 | Cmd-Ctrl-F | full screen |
 | Cmd-E | export the film's audio for Bitwig |
 
@@ -40,6 +40,8 @@ to 0 to avoid hearing it twice.
 - Bitwig ties cue markers to beats. If you change the tempo before a marker, it moves against the
   picture.
 - After a jump or loop the picture needs up to about 0.2 s to catch up.
+- While pinned, FilmSync shows on every desktop, and clicking it leaves Bitwig as the active app. Its
+  shortcuts still work after a click, but to see its menus, click its Dock icon.
 - With several projects open, only the one with an active audio engine can play.
 - If scrubbing feels slow with a heavily compressed film, convert it to ProRes Proxy.
 

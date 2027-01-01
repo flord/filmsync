@@ -42,6 +42,7 @@ struct ContentView: View {
   @StateObject private var drop = DropTarget()
   let openFilm: () -> Void
   let openSettings: () -> Void
+  let togglePin: () -> Void
 
   var body: some View {
     VStack(spacing: 0) {
@@ -72,7 +73,7 @@ struct ContentView: View {
         }
         return true
       }
-      ControlStrip(engine: engine, openSettings: openSettings)
+      ControlStrip(engine: engine, openSettings: openSettings, togglePin: togglePin)
     }
     .background(.black)
     .preferredColorScheme(.dark)
@@ -119,7 +120,9 @@ struct ContentView: View {
 
 struct ControlStrip: View {
   @ObservedObject var engine: Engine
+  @AppStorage("floating") private var pinned = false
   let openSettings: () -> Void
+  let togglePin: () -> Void
 
   var body: some View {
     HStack(spacing: 12) {
@@ -132,6 +135,12 @@ struct ControlStrip: View {
       Button { engine.dropMarker() } label: { Image(systemName: "mappin.and.ellipse") }
         .help("Add a Bitwig cue marker here (M)").accessibilityLabel("Add marker")
         .disabled(!engine.connected)
+      Button(action: togglePin) {
+        Image(systemName: pinned ? "pin.fill" : "pin").frame(width: 14)
+          .foregroundStyle(pinned ? Color.accentColor : Color.secondary)
+      }
+      .help(pinned ? "Stop keeping FilmSync on top (⌘T)" : "Keep FilmSync on top (⌘T)")
+      .accessibilityLabel("Keep on top").accessibilityValue(pinned ? "On" : "Off")
       Button(action: openSettings) { Image(systemName: "slider.horizontal.3") }
         .help("Film settings (⌘,)").accessibilityLabel("Film settings")
       Circle().fill(engine.connected ? Color.green : Color.orange).frame(width: 8, height: 8)

@@ -2,24 +2,24 @@ import AppKit
 import SwiftUI
 import UniformTypeIdentifiers
 
-@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuItemValidation {
+@MainActor final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate,
+  NSMenuItemValidation {
   private let engine = Engine()
-  private var window: NSWindow!
-  private var settingsWindow: NSWindow?
+  private var window: FilmPanel!
+  private var settingsWindow: NSPanel?
   private var exporting = false
   private var pendingFilm: URL?
 
   func applicationDidFinishLaunching(_ note: Notification) {
     buildMenu()
-    window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 960, height: 578),
-      styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+    window = FilmPanel(contentRect: NSRect(x: 0, y: 0, width: 960, height: 578))
     window.title = "FilmSync"
+    window.delegate = self
     window.contentView = NSHostingView(rootView: ContentView(engine: engine,
       openFilm: { [weak self] in self?.openFilm(nil) },
-      openSettings: { [weak self] in self?.showSettings(nil) }))
+      openSettings: { [weak self] in self?.showSettings(nil) },
+      togglePin: { [weak self] in self?.toggleFloating(nil) }))
     window.contentMinSize = NSSize(width: 420, height: 280)
-    window.collectionBehavior = [.fullScreenPrimary]
-    window.isReleasedWhenClosed = false
     window.center()
     window.setFrameAutosaveName("Film")
     applyFloating()
@@ -32,7 +32,10 @@ import UniformTypeIdentifiers
     NSApp.activate()
   }
 
-  func applicationShouldTerminateAfterLastWindowClosed(_ app: NSApplication) -> Bool { true }
+  // macOS does not count panels as windows here, so closing the film window quits by itself.
+  func windowWillClose(_ note: Notification) { NSApp.terminate(nil) }
+  func windowDidExitFullScreen(_ note: Notification) { window.applyPin() }
+  func windowDidFailToEnterFullScreen(_ window: NSWindow) { self.window.applyPin() }
 
   func application(_ app: NSApplication, open urls: [URL]) {
     guard let url = urls.first else { return }
@@ -59,6 +62,7 @@ import UniformTypeIdentifiers
   // MARK: Commands
 
   @objc func openFilm(_ sender: Any?) {
+    NSApp.activate()  // clicking a pinned window does not, and the file panel needs the keyboard
     let panel = NSOpenPanel()
     panel.allowedContentTypes = [.mpeg4Movie, .quickTimeMovie, .movie]
     panel.beginSheetModal(for: window) { [weak self] r in
@@ -68,6 +72,7 @@ import UniformTypeIdentifiers
 
   @objc func exportAudio(_ sender: Any?) {
     guard let film = engine.filmURL else { return }
+    NSApp.activate()
     let panel = NSSavePanel()
     panel.allowedContentTypes = [.wav]
     panel.directoryURL = film.deletingLastPathComponent()
@@ -110,7 +115,7 @@ import UniformTypeIdentifiers
       w.isReleasedWhenClosed = false
       settingsWindow = w
     }
-    settingsWindow?.level = window.level
+    applyFloating()
     if settingsWindow?.isVisible != true { settingsWindow?.center() }
     settingsWindow?.makeKeyAndOrderFront(nil)
   }
@@ -121,7 +126,10 @@ import UniformTypeIdentifiers
     applyFloating()
   }
   private func applyFloating() {
-    window.level = UserDefaults.standard.bool(forKey: "floating") ? .floating : .normal
+    let on = UserDefaults.standard.bool(forKey: "floating")
+    window.pinned = on
+    settingsWindow?.hidesOnDeactivate = !on
+    settingsWindow?.keepOnTop(on, otherwise: [])
   }
 
   @objc func toggleTimecode(_ sender: Any?) { flip("showTimecode") }
